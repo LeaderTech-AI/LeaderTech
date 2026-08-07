@@ -93,10 +93,27 @@ Everything in the app uses relative paths for that reason, and the service
 worker resolves its scope and asset list against its own location, so the app
 works from a subpath and from a domain root without changes.
 
-**One-time setup.** Pages has to be switched on by hand first: Settings →
-Pages → Source → **GitHub Actions**. The workflow's `GITHUB_TOKEN` can deploy
-to Pages but cannot create the Pages site, so the first run fails with
-`Resource not accessible by integration` until this is done.
+**One-time setup.** Pages has to be switched on by hand first, under Settings
+→ Pages → Source. The workflow's `GITHUB_TOKEN` can deploy to Pages but cannot
+create the Pages site, so runs fail with `Resource not accessible by
+integration` until the site exists.
+
+Selecting **GitHub Actions** as the source on a repository that has never had
+Pages enabled can deadlock: the setting does not create the site, so the
+workflow keeps failing on `Get Pages site … Not Found`. Selecting **Deploy
+from a branch** does create it. Two ways out:
+
+- *Simplest.* Set Source to **Deploy from a branch**, branch = the default
+  branch, folder = **/ (root)**. The app lives at the repository root, so this
+  publishes it directly and the Actions workflow is not needed at all.
+- *Or, to use the workflow.* Set Source to **Deploy from a branch** first to
+  bring the site into existence, then switch it to **GitHub Actions**. The
+  workflow succeeds from then on.
+
+`.nojekyll` at the repository root matters for the branch-based option: it
+stops Pages running the files through Jekyll, which is not wanted for a
+hand-written static app. It is harmless for the Actions-based deploy, which
+never invokes Jekyll.
 
 Two things to know about repository visibility:
 
