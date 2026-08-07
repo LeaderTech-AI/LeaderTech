@@ -76,6 +76,44 @@ filesystem still runs the app — it just skips the caching layer.
 **Changing files?** Bump `VERSION` in `sw.js`, otherwise returning visitors
 keep the cached copy. Any file you add also needs listing in `ASSETS` there.
 
+## Deployment
+
+`.github/workflows/deploy-pages.yml` publishes the repository root to GitHub
+Pages on every push to the default branch, and can be run manually from the
+Actions tab. There is no build step — the files are uploaded as they are, and
+the upload action excludes `.git` and `.github` on its own.
+
+The site is served from a subdirectory:
+
+```
+https://leadertech-ai.github.io/LeaderTech/
+```
+
+Everything in the app uses relative paths for that reason, and the service
+worker resolves its scope and asset list against its own location, so the app
+works from a subpath and from a domain root without changes.
+
+**One-time setup.** Pages has to be switched on by hand first: Settings →
+Pages → Source → **GitHub Actions**. The workflow's `GITHUB_TOKEN` can deploy
+to Pages but cannot create the Pages site, so the first run fails with
+`Resource not accessible by integration` until this is done.
+
+Two things to know about repository visibility:
+
+- Pages on a **private** repository requires GitHub Pro or higher. On a free
+  plan the repository has to be public.
+- A Pages site is **publicly reachable either way**. Restricting a site to
+  people with repository access is a GitHub Enterprise Cloud feature, so
+  publishing from a private repository does not keep the site private.
+
+**Deploying an update.** Push to the default branch. Returning visitors keep
+the cached version until they accept the update banner, so bump `VERSION` in
+`sw.js` as part of any change to a cached file, or they will not be offered
+the new build at all.
+
+If the default branch is ever renamed, update the `branches:` filter in the
+workflow or deploys will silently stop firing.
+
 ## Resuming where you left off
 
 Three layers, so it holds up however you leave:
