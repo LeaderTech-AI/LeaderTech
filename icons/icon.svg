@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Học tiếng Việt">
+  <rect width="512" height="512" fill="#b03a2e"/>
+  <!-- Content is kept well inside the centre so the maskable variant is not
+       clipped when a launcher crops the icon to a circle or squircle. -->
+  <text x="256" y="288" font-family="Georgia, 'Times New Roman', serif" font-size="168"
+        font-weight="700" fill="#ffffff" text-anchor="middle">Việt</text>
+  <!-- A rising tone contour, the motif the whole course is built around. -->
+  <path d="M168 400 L344 364" fill="none" stroke="#ffffff" stroke-width="16"
+        stroke-linecap="round" opacity="0.55"/>
+</svg>

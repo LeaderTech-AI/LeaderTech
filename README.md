@@ -4,13 +4,15 @@ A web app for Australian English speakers learning Vietnamese, built around
 pronunciation rather than vocabulary lists. It remembers exactly where you
 stopped and drops you back there next time.
 
-Open `index.html` in a browser. There is no build step, no bundler and no
-dependencies — it is plain ES modules, so it also runs from any static host
-(GitHub Pages, S3, a folder on your desktop).
+There is no build step, no bundler and no dependencies — plain ES modules, so
+it runs from any static host (GitHub Pages, S3) or straight off your desktop.
 
 ```bash
 npx http-server -p 8080 .   # or: python3 -m http.server 8080
 ```
+
+Serve it rather than opening the file directly if you want offline support,
+which needs a secure context (`localhost` counts).
 
 ## Why it is built this way
 
@@ -50,6 +52,29 @@ written cues, tone contours, recording yourself, progress — still works.
   side by side.
 - **Spaced review.** A Leitner schedule (1, 3, 7, 16, 35 days) brings cards
   back as they are about to fade. Cards you miss reset to the start.
+- **Works offline.** A service worker precaches the whole app on first visit.
+
+## Offline
+
+After one visit the app runs with no connection at all — every lesson, the
+review queue, recording and your progress. Nothing here needs a server:
+speech uses voices installed on the device, recording is local, and progress
+lives in `localStorage`. A quiet banner appears when you lose connection to
+confirm nothing is broken.
+
+It also installs to a phone home screen (Add to Home Screen / Install) and
+launches full-screen from there.
+
+New versions are offered rather than applied: when an update is cached, a
+banner asks before reloading, so the app never swaps out mid-lesson. Accepting
+it reloads and clears the old cache.
+
+Because service workers need a secure context, offline support activates over
+`http://localhost` or any HTTPS host. Opening `index.html` directly off the
+filesystem still runs the app — it just skips the caching layer.
+
+**Changing files?** Bump `VERSION` in `sw.js`, otherwise returning visitors
+keep the cached copy. Any file you add also needs listing in `ASSETS` there.
 
 ## Resuming where you left off
 
@@ -98,12 +123,16 @@ rest of the app works without it.
 ## Layout
 
 ```
-index.html        app shell
-css/styles.css    styles, light and dark
-js/data.js        lesson content, tone definitions, tone detection
-js/storage.js     progress, Leitner scheduling, streaks
-js/audio.js       speech playback and recording
-js/app.js         routing, rendering, study loop
+index.html             app shell
+manifest.webmanifest   installable-app metadata
+sw.js                  service worker (offline precache)
+icons/                 app icons
+css/styles.css         styles, light and dark
+js/data.js             lesson content, tone definitions, tone detection
+js/storage.js          progress, Leitner scheduling, streaks
+js/audio.js            speech playback and recording
+js/offline.js          worker registration, update prompt, offline banner
+js/app.js              routing, rendering, study loop
 ```
 
 Content lives entirely in `js/data.js`. Tones are derived from the diacritics

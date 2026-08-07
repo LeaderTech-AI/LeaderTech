@@ -10,6 +10,7 @@ import { LESSONS, LESSON_BY_ID, TONES, TOTAL_CARDS, VOWEL_KEY, cardId, syllables
 import * as store from './storage.js';
 import { settings } from './storage.js';
 import * as audio from './audio.js';
+import { initOffline } from './offline.js';
 
 const app = document.getElementById('app');
 
@@ -737,3 +738,4 @@ audio.onVoicesChanged(() => {
 
 store.touchStreak();
 render();
+initOffline();
