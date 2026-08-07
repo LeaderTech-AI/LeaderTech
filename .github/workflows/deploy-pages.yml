@@ -1,0 +1,55 @@
+# Publishes the app to GitHub Pages.
+#
+# The app is already static, so there is nothing to build — the repository
+# root is uploaded as-is. The upload action excludes .git and .github itself,
+# so neither ends up on the published site.
+#
+# The site is served from a subdirectory (https://<owner>.github.io/<repo>/),
+# which is why every path in the app is relative and the service worker
+# resolves its scope and asset list against its own location.
+#
+# Note: `branches` must name the repository's default branch. If the default
+# branch is ever renamed, update it here too or deploys will stop firing.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [claude/vietnamese-learning-app-x19qvf]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it, so the live site is
+# never left half-published.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        # enablement turns Pages on for the repository if it is not already,
+        # so no manual setup is needed before the first run.
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
