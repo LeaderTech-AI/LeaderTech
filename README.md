@@ -1,4 +1,4 @@
-# Học tiếng Việt — Vietnamese for Australians
+# Tania Lea B learning Vietnamese
 
 A web app for Australian English speakers learning Vietnamese, built around
 pronunciation rather than vocabulary lists. It remembers exactly where you

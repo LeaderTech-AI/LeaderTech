@@ -111,7 +111,7 @@ function renderHome() {
 
   return `
     <section class="hero">
-      <h1>Học tiếng Việt</h1>
+      <h1>Tania Lea B learning Vietnamese</h1>
       <p class="lede">Vietnamese for Australians — built around how the words actually sound.</p>
       <div class="stat-row">
         <div class="stat"><b>${seenTotal}<small>/${TOTAL_CARDS}</small></b><span>studied</span></div>

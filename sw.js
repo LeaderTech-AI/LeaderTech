@@ -15,8 +15,13 @@
  * caches are cleared on activation.
  */
 
-const VERSION = 'v1';
-const CACHE = `hoc-tieng-viet-${VERSION}`;
+const VERSION = 'v2';
+const PREFIX = 'tania-lea-b-';
+const CACHE = `${PREFIX}${VERSION}`;
+
+// Caches this app has used under earlier names, so a rename still cleans up
+// after itself on devices that installed a previous version.
+const LEGACY_PREFIXES = ['hoc-tieng-viet-'];
 
 const ASSETS = [
   './',
@@ -51,9 +56,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
+      const ours = [PREFIX, ...LEGACY_PREFIXES];
       await Promise.all(
         names
-          .filter((n) => n.startsWith('hoc-tieng-viet-') && n !== CACHE)
+          .filter((n) => n !== CACHE && ours.some((p) => n.startsWith(p)))
           .map((n) => caches.delete(n))
       );
       await self.clients.claim();
