@@ -5,14 +5,42 @@ pronunciation rather than vocabulary lists. It remembers exactly where you
 stopped and drops you back there next time.
 
 There is no build step, no bundler and no dependencies — plain ES modules, so
-it runs from any static host (GitHub Pages, S3) or straight off your desktop.
+it runs from any static host (GitHub Pages, S3).
 
 ```bash
 npx http-server -p 8080 .   # or: python3 -m http.server 8080
 ```
 
-Serve it rather than opening the file directly if you want offline support,
-which needs a secure context (`localhost` counts).
+It has to be **served**, not opened as a file. Browsers block ES module
+imports over `file://` as cross-origin requests, so double-clicking
+`index.html` renders a blank page. Use the single-file build below if you
+want something you can just open.
+
+## Single-file offline build
+
+`tania-lea-b-vietnamese.html` is the whole app — content, styles and code — in
+one file with nothing external. Double-click it and it runs: no server, no
+install, no internet, at any time. Copy it to a phone, a USB stick or an email
+attachment and it still works.
+
+```bash
+node build-standalone.mjs     # regenerates it from js/ and css/
+```
+
+The build flattens the ES modules into one classic script (rebuilding the
+`store` and `audio` namespaces from each module's real export list) and
+inlines the CSS. Edit the files in `js/` and re-run it — do not hand-edit the
+generated HTML.
+
+Everything works in that file: lessons, tone contours, recording yourself,
+spaced review, and progress that resumes where you left off. `localStorage`
+functions on `file://`, so your place is remembered between sessions. The
+service worker is omitted, since a local file has nothing to cache.
+
+Two caveats specific to this build. Progress is stored per file location, so
+moving the file resets it — Settings → Export gives you a backup you can
+re-import. And a browser treats all `file://` pages as one origin, so progress
+is shared with any other local page that uses the same storage keys.
 
 ## Why it is built this way
 

@@ -1,0 +1,1993 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tania Lea B learning Vietnamese</title>
+<meta name="description" content="Learn Vietnamese pronunciation as an Australian English speaker. Runs entirely offline — nothing is uploaded.">
+<meta name="theme-color" content="#b03a2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b03a2e'/%3E%3Ctext x='16' y='23' font-size='17' font-family='Georgia,serif' font-weight='bold' fill='white' text-anchor='middle'%3EVi%3C/text%3E%3C/svg%3E">
+<style>
+/* Học tiếng Việt — styles.
+   Mobile-first: the common case is someone drilling cards on a phone on the
+   tram. Light and dark are both defined from the same token set. */
+
+:root {
+  --bg: #f6f3ee;
+  --surface: #ffffff;
+  --surface-2: #f0ebe3;
+  --ink: #23201d;
+  --ink-soft: #6a635b;
+  --line: #e2dbd1;
+  --accent: #b03a2e;
+  --accent-ink: #ffffff;
+  --good: #2f7d55;
+  --warn: #b0742e;
+  --danger: #b3382c;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(35, 32, 29, .06), 0 6px 20px rgba(35, 32, 29, .06);
+  --max: 720px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17161a;
+    --surface: #211f25;
+    --surface-2: #2b2932;
+    --ink: #ece8e3;
+    --ink-soft: #a49d95;
+    --line: #35323b;
+    --accent: #e0705c;
+    --accent-ink: #1b1013;
+    --good: #6bbd8e;
+    --warn: #d9a75c;
+    --danger: #e0705c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, select, input { font: inherit; color: inherit; }
+
+/* ---------------------------------------------------------------- topbar */
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem;
+  padding: .6rem max(1rem, env(safe-area-inset-left)) .6rem max(1rem, env(safe-area-inset-right));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: inherit; }
+.brand-mark {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--accent); color: var(--accent-ink);
+  font-weight: 700; font-size: .95rem; letter-spacing: .02em;
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; font-weight: 600; }
+.brand-text small { font-weight: 400; font-size: .72rem; color: var(--ink-soft); }
+
+.topbar nav { display: flex; gap: .15rem; }
+.topbar nav a {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 10px;
+  text-decoration: none; font-size: 1.1rem;
+}
+.topbar nav a:hover, .topbar nav a.active { background: var(--surface-2); }
+
+/* ----------------------------------------------------------------- layout */
+
+#app {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 1.25rem max(1rem, env(safe-area-inset-left)) 3rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+
+.card-surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.section-head { margin: 1rem 0 -.25rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-soft); }
+
+.storage-warning {
+  padding: .7rem 1rem; background: var(--warn); color: #1b1310;
+  font-size: .87rem; text-align: center;
+}
+
+/* Offline / update notices, pinned above the topbar. */
+.app-banner {
+  display: flex; align-items: center; justify-content: center;
+  gap: .75rem; flex-wrap: wrap;
+  padding: .55rem 1rem; font-size: .84rem; text-align: center;
+}
+.app-banner.offline { background: var(--surface-2); color: var(--ink-soft); border-bottom: 1px solid var(--line); }
+.app-banner.update { background: var(--accent); color: var(--accent-ink); }
+.app-banner button {
+  padding: .3rem .7rem; border-radius: 8px; cursor: pointer;
+  border: 1px solid currentColor; background: transparent;
+  color: inherit; font-size: .82rem; font-weight: 600;
+}
+.app-banner button:hover { background: rgba(255, 255, 255, .18); }
+.app-banner .dismiss { border: 0; padding: .3rem .45rem; font-weight: 400; opacity: .8; }
+
+/* ------------------------------------------------------------------- hero */
+
+.hero h1 { margin: .5rem 0 .2rem; font-size: 1.9rem; letter-spacing: -.02em; }
+.lede { margin: 0; color: var(--ink-soft); }
+.stat-row { display: flex; gap: 1.5rem; margin-top: 1rem; }
+.stat { display: flex; flex-direction: column; }
+.stat b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat b small { font-size: .8rem; font-weight: 400; color: var(--ink-soft); }
+.stat span { font-size: .76rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+
+/* ----------------------------------------------------------------- resume */
+
+.resume {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--accent);
+}
+.resume:hover { transform: translateY(-1px); }
+.resume-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); font-weight: 700; }
+.resume-lesson { font-weight: 600; margin-top: .25rem; }
+.resume-item { color: var(--ink-soft); font-size: .92rem; }
+.resume-item span { font-size: .82rem; opacity: .8; }
+.resume-cta { margin-top: .5rem; font-weight: 600; color: var(--accent); font-size: .9rem; }
+
+/* -------------------------------------------------------------- quick row */
+
+.quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.quick {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .85rem; cursor: pointer; text-align: left;
+}
+.quick:hover { transform: translateY(-1px); }
+.quick-icon { font-size: 1.4rem; }
+.quick b { display: block; font-size: .95rem; }
+.quick small { color: var(--ink-soft); font-size: .8rem; }
+@media (max-width: 420px) { .quick-row { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------ lesson list */
+
+.lesson-list { display: flex; flex-direction: column; gap: .6rem; }
+.lesson-card {
+  display: flex; align-items: center; gap: .9rem;
+  padding: .85rem 1rem; cursor: pointer; text-align: left;
+}
+.lesson-card:hover { transform: translateY(-1px); }
+.lesson-icon { font-size: 1.5rem; width: 1.9rem; text-align: center; }
+.lesson-body { flex: 1; min-width: 0; }
+.lesson-title { font-weight: 600; }
+.lesson-sub { font-size: .85rem; color: var(--ink-soft); }
+.lesson-meta { font-size: .76rem; color: var(--ink-soft); margin-top: .3rem; }
+
+.bar { height: 5px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: .5rem; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+.lesson-bar { margin: 0 0 .25rem; }
+
+.ring { flex-shrink: 0; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 3.5; }
+.ring-bg { stroke: var(--surface-2); }
+.ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
+
+/* --------------------------------------------------------------- key card */
+
+.key { padding: 1rem 1.1rem; }
+.key-intro { margin: 0 0 .8rem; color: var(--ink-soft); font-size: .9rem; }
+.key dl { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 1rem; margin: 0; }
+.key dl div { display: flex; gap: .5rem; align-items: baseline; font-size: .87rem; }
+.key dt { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); min-width: 2.2rem; }
+.key dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 520px) { .key dl { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------ lesson head */
+
+.lesson-top { display: flex; align-items: center; gap: .75rem; }
+.back {
+  background: none; border: 0; padding: .35rem .5rem .35rem 0;
+  color: var(--accent); cursor: pointer; font-size: .9rem; font-weight: 600;
+}
+.lesson-crumb { flex: 1; font-weight: 600; font-size: .95rem; text-align: center; }
+.counter { font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 3.5rem; text-align: right; }
+
+/* ------------------------------------------------------------------- card */
+
+.card { padding: 1.25rem 1.1rem 1.1rem; text-align: center; }
+.card-en { font-size: .95rem; color: var(--ink-soft); }
+.card-vi {
+  margin: .35rem 0 .1rem; font-size: clamp(2.1rem, 9vw, 3rem);
+  letter-spacing: -.02em; line-height: 1.15; cursor: pointer;
+}
+.card-vi:hover { color: var(--accent); }
+.card-re {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent); font-size: 1rem; letter-spacing: .01em;
+}
+
+.controls { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: 1.1rem 0 .3rem; }
+
+.btn {
+  padding: .55rem .95rem; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  cursor: pointer; font-size: .9rem; font-weight: 500;
+  transition: transform .08s ease, background .15s ease;
+}
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.btn.ghost { background: transparent; }
+.btn.wide { width: 100%; padding: .75rem 1rem; }
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.btn.recording { background: var(--danger); color: #fff; border-color: var(--danger); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.audio-warning {
+  margin: 1rem 0 0; padding: .75rem .85rem;
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface-2));
+  border-left: 3px solid var(--warn);
+  border-radius: 10px; text-align: left;
+  font-size: .85rem; color: var(--ink-soft);
+}
+.audio-warning b { display: block; color: var(--ink); }
+.linkish {
+  display: inline-block; margin-top: .35rem; padding: 0;
+  background: none; border: 0; cursor: pointer;
+  color: var(--accent); font-weight: 600; font-size: .85rem;
+}
+
+/* --------------------------------------------------------------- syllables */
+
+.sylls { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: 1rem 0 .5rem; }
+.syll {
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  min-width: 82px; padding: .6rem .7rem;
+  border: 1px solid var(--line); border-top: 3px solid var(--tone);
+  border-radius: 11px; background: var(--surface-2); cursor: pointer;
+  transition: transform .08s ease;
+}
+.syll:hover { transform: translateY(-2px); }
+.syll:active { transform: scale(.97); }
+.syll-vi { font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+.syll-re { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .76rem; color: var(--ink-soft); }
+.syll-contour { width: 34px; height: 20px; }
+.syll-contour path { fill: none; stroke: var(--tone); stroke-width: 2.4; stroke-linecap: round; }
+.syll-tone { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--tone); font-weight: 700; }
+
+/* ------------------------------------------------------------------ notes */
+
+.note {
+  margin: .9rem 0 0; padding: .7rem .85rem;
+  background: var(--surface-2); border-radius: 10px;
+  font-size: .88rem; color: var(--ink-soft); text-align: left;
+}
+.note.north { border-left: 3px solid var(--warn); }
+
+.tone-help { margin-top: .9rem; text-align: left; }
+.tone-help summary { cursor: pointer; font-size: .85rem; color: var(--ink-soft); padding: .3rem 0; }
+.tone-hints { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.tone-hints li { display: flex; align-items: center; gap: .6rem; font-size: .85rem; color: var(--ink-soft); }
+.tone-hints.plain { display: block; }
+.tone-hints.plain li { display: list-item; margin-left: 1.1rem; list-style: disc; padding: .15rem 0; }
+
+.tone-chip { display: inline-flex; align-items: center; gap: .35rem; flex-shrink: 0; font-weight: 700; color: var(--tone); font-size: .78rem; }
+.tone-chip svg { width: 28px; height: 18px; }
+.tone-chip svg path { fill: none; stroke: var(--tone); stroke-width: 2.4; stroke-linecap: round; }
+
+/* -------------------------------------------------------------- recording */
+
+.record { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.record-hint { margin: .55rem 0 0; font-size: .75rem; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------ rate & nav */
+
+.rate { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.rate .again { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--warn); }
+.rate .good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); color: var(--good); }
+.cardnav { display: flex; justify-content: space-between; gap: .6rem; }
+
+/* ------------------------------------------------------------ intro/done */
+
+.intro, .done { text-align: left; }
+.intro h2, .done h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.intro-body { color: var(--ink-soft); font-size: .93rem; }
+.intro-body b { color: var(--ink); }
+.done { text-align: center; }
+.done-mark {
+  width: 54px; height: 54px; margin: 0 auto .6rem;
+  display: grid; place-items: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--good) 18%, transparent);
+  color: var(--good); font-size: 1.6rem;
+}
+.done-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: 1rem; }
+
+/* --------------------------------------------------------- ear training */
+
+.ear { text-align: center; }
+.big-play { margin: 1rem auto; padding: .9rem 2.2rem; font-size: 1.05rem; }
+.ear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+@media (max-width: 460px) { .ear-grid { grid-template-columns: repeat(2, 1fr); } }
+.ear-opt {
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  padding: .7rem .4rem; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2);
+}
+.ear-opt:hover:not(:disabled) { border-color: var(--tone); transform: translateY(-2px); }
+.ear-opt svg { width: 34px; height: 22px; }
+.ear-opt svg path { fill: none; stroke: var(--tone); stroke-width: 2.4; stroke-linecap: round; }
+.ear-opt b { font-size: .9rem; }
+.ear-opt small { font-size: .72rem; color: var(--ink-soft); }
+.ear-opt.correct { background: color-mix(in srgb, var(--good) 20%, var(--surface-2)); border-color: var(--good); opacity: 1; }
+.ear-opt.wrong { background: color-mix(in srgb, var(--danger) 18%, var(--surface-2)); border-color: var(--danger); opacity: 1; }
+.ear-opt:disabled { opacity: .55; }
+
+.ear-reveal { margin-top: 1rem; }
+.ear-answer { font-size: .95rem; margin-bottom: .3rem; }
+.ear-answer.ok { color: var(--good); }
+.ear-answer.no { color: var(--danger); }
+.ear-compare { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: .9rem 0; }
+.mini {
+  padding: .4rem .7rem; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--tone); background: transparent; color: var(--tone);
+  font-size: 1.05rem; font-weight: 600;
+}
+.mini:hover { background: color-mix(in srgb, var(--tone) 16%, transparent); }
+
+/* --------------------------------------------------------------- settings */
+
+#app > section.card-surface { padding: 1.1rem; }
+#app > section.card-surface h3 { margin: 0 0 .8rem; font-size: 1.05rem; }
+.field { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .9rem; font-size: .88rem; }
+.field > span { color: var(--ink-soft); display: flex; justify-content: space-between; }
+.field > span i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--accent); }
+.field select, .field input[type="range"] { width: 100%; }
+.field select {
+  padding: .55rem .6rem; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2);
+}
+.field.check { flex-direction: row; align-items: center; gap: .6rem; }
+.field.check input { width: auto; }
+.voice-status.ok { border-left: 3px solid var(--good); }
+.voice-status.no-vietnamese, .voice-status.unsupported { border-left: 3px solid var(--warn); }
+.settings-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+
+/* ----------------------------------------------------------------- footer */
+
+.foot {
+  max-width: var(--max); margin: 0 auto; padding: 1.5rem 1rem 2.5rem;
+  color: var(--ink-soft); font-size: .78rem; text-align: center;
+  border-top: 1px solid var(--line);
+}
+.foot p { margin: .25rem 0; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/">
+    <span class="brand-mark">Vi</span>
+    <span class="brand-text">Tania Lea B<small>learning Vietnamese</small></span>
+  </a>
+  <nav>
+    <a href="#/review" title="Review due cards">&#128257;</a>
+    <a href="#/ears" title="Tone ear training">&#128066;</a>
+    <a href="#/settings" id="nav-settings" title="Settings">&#9881;&#65039;</a>
+  </nav>
+</header>
+
+<main id="app" role="main"><!-- rendered below --></main>
+
+<footer class="foot">
+  <p>Pronunciation follows southern (Saigon) Vietnamese by default — switch to northern in settings.</p>
+  <p>This is a single self-contained file. It runs with no internet connection, and nothing you record or study ever leaves your device.</p>
+</footer>
+
+<noscript>
+  <p style="padding:2rem;text-align:center">This app needs JavaScript for audio playback and progress saving.</p>
+</noscript>
+
+<script>
+/* Tania Lea B learning Vietnamese — single-file offline build.
+   Generated by build-standalone.mjs; edit the files in js/ and rebuild. */
+(function () {
+'use strict';
+
+/**
+ * Course content.
+ *
+ * Respellings are written for an Australian English speaker and lean on
+ * non-rhotic vowels: "er" is the vowel in "her" with no r-sound at all, which
+ * is a very close match for Vietnamese ơ. Where a word's respelling has the
+ * same number of space-separated chunks as the Vietnamese, the app pairs them
+ * up syllable-by-syllable automatically for the pronunciation drill, so keep
+ * the chunk counts matching (use hyphens inside a chunk, never spaces).
+ *
+ * Pronunciation is Southern (Saigon) by default — that is what the large
+ * majority of Vietnamese-Australian communities speak. `northNote` flags the
+ * cases where a Northern speaker would sound noticeably different.
+ */
+
+const TONES = {
+  ngang: {
+    name: 'ngang',
+    label: 'level',
+    mark: 'no mark',
+    colour: '#6b7f99',
+    contour: 'M2,12 L34,12',
+    hint: 'Flat and steady, sitting mid-range. Like holding one note.',
+  },
+  huyen: {
+    name: 'huyền',
+    label: 'falling',
+    mark: '̀ grave',
+    colour: '#4c86c6',
+    contour: 'M2,8 L34,20',
+    hint: 'Starts low and sags lower, breathy. Like a disappointed "ohh".',
+  },
+  sac: {
+    name: 'sắc',
+    label: 'rising',
+    mark: '́ acute',
+    colour: '#d1694b',
+    contour: 'M2,18 L34,4',
+    hint: 'Climbs sharply, tense. Like the end of an English question.',
+  },
+  hoi: {
+    name: 'hỏi',
+    label: 'dipping',
+    mark: '̉ hook',
+    colour: '#c2984a',
+    contour: 'M2,9 Q14,20 20,17 Q30,13 34,8',
+    hint: 'Dips down then comes back up. Like a doubtful "well…".',
+  },
+  nga: {
+    name: 'ngã',
+    label: 'broken',
+    mark: '̃ tilde',
+    colour: '#8a6cb0',
+    contour: 'M2,13 Q10,16 14,12 L18,17 Q26,10 34,3',
+    hint: 'Rises with a catch in the middle, like a stifled hiccup.',
+  },
+  nang: {
+    name: 'nặng',
+    label: 'heavy',
+    mark: '̣ dot below',
+    colour: '#4f8a68',
+    contour: 'M2,8 L20,19',
+    hint: 'Drops fast and stops short, squeezed off in the throat.',
+  },
+};
+
+/** Combining marks (NFD) that carry tone, as opposed to vowel quality. */
+const TONE_MARKS = {
+  '̀': 'huyen',
+  '́': 'sac',
+  '̉': 'hoi',
+  '̃': 'nga',
+  '̣': 'nang',
+};
+
+/** Works out a syllable's tone from its diacritics. */
+function toneOf(syllable) {
+  for (const ch of syllable.normalize('NFD')) {
+    if (TONE_MARKS[ch]) return TONE_MARKS[ch];
+  }
+  return 'ngang';
+}
+
+/**
+ * Splits an item into syllables, pairing each with its slice of the
+ * respelling when the chunk counts line up.
+ */
+function syllablesOf(item) {
+  const words = item.vi.split(/\s+/).filter(Boolean);
+  const parts = item.respell.split(/\s+/).filter(Boolean);
+  const paired = words.length === parts.length;
+  return words.map((text, i) => ({
+    text,
+    respell: paired ? parts[i] : null,
+    tone: toneOf(text),
+  }));
+}
+
+const VOWEL_KEY = [
+  { sym: 'ah', as: 'the a in "father"' },
+  { sym: 'uh', as: 'the u in "cut"' },
+  { sym: 'er', as: 'the vowel in "her" — no r-sound' },
+  { sym: 'ee', as: 'the ee in "see"' },
+  { sym: 'oo', as: 'the oo in "food"' },
+  { sym: 'aw', as: 'the aw in "law"' },
+  { sym: 'ay', as: 'the ay in "day", held flat' },
+  { sym: 'oh', as: 'the o in "go", held flat' },
+  { sym: 'ng-', as: 'the ng in "singer" — at the start of a word' },
+  { sym: 'ny', as: 'the ny in "canyon"' },
+  { sym: 'kh', as: 'the ch in Scottish "loch"' },
+];
+
+const LESSONS = [
+  {
+    id: 'tones',
+    title: 'The six tones',
+    subtitle: 'Same letters, six different words',
+    icon: '🎵',
+    intro:
+      'Vietnamese uses pitch to tell words apart, the way English uses consonants. ' +
+      '<b>ma</b> and <b>má</b> are as different as "pat" and "bat". This lesson drills the ' +
+      'six tones on one syllable so you hear the melody with nothing else changing. ' +
+      'Southern speakers merge <b>hỏi</b> and <b>ngã</b> into one dipping tone — if you learn ' +
+      'them as the same sound you will be understood everywhere.',
+    items: [
+      { vi: 'ma', en: 'ghost', respell: 'mah', note: 'The baseline. Flat, no rise or fall — resist the English habit of trailing off.' },
+      { vi: 'mà', en: 'but / which', respell: 'mah', note: 'Let your voice sag below your normal speaking pitch and go slightly breathy.' },
+      { vi: 'má', en: 'mum (southern) / cheek', respell: 'mah', note: 'Push the pitch up sharply and tighten your throat, as if surprised.' },
+      { vi: 'mả', en: 'grave, tomb', respell: 'mah', note: 'Dip down then swing back up. Think of a hesitant "welllll…".' },
+      { vi: 'mã', en: 'horse, code', respell: 'mah', note: 'Northern speakers break this with a glottal catch. In the south it sounds like mả.', northNote: 'A sharp creaky break in the middle, then a rise.' },
+      { vi: 'mạ', en: 'rice seedling', respell: 'mah', note: 'Short, heavy, cut off. The syllable ends before you expect it to.' },
+      { vi: 'bán', en: 'to sell', respell: 'bahn', note: 'Rising. Contrast it directly with bàn below — this pair is everywhere in shops.' },
+      { vi: 'bàn', en: 'table', respell: 'bahn', note: 'Falling. "Cái bàn" is a table; "bán" is to sell it.' },
+      { vi: 'tôi', en: 'I, me', respell: 'toy', note: 'Level tone. Your everyday word for "I".' },
+      { vi: 'tối', en: 'evening, dark', respell: 'toy', note: 'Rising tone. "Chào buổi tối" is good evening.' },
+      { vi: 'đường', en: 'road / sugar', respell: 'derng', note: 'Falling. Same word for both meanings — context sorts it out.' },
+      { vi: 'nước', en: 'water / country', respell: 'nerk', note: 'Rising and clipped by the final -c. "Nước" is the word you order most.' },
+    ],
+  },
+
+  {
+    id: 'vowels',
+    title: 'Vowels that trip up Aussies',
+    subtitle: 'ơ, ư, â and the ones English hides',
+    icon: '👄',
+    intro:
+      'Good news first: because Australian English drops its r-sounds, our "her" vowel is ' +
+      'almost exactly Vietnamese <b>ơ</b>. That one freebie covers a lot of words. The rest of ' +
+      'this lesson separates vowels that English lumps together — <b>o</b>, <b>ô</b> and <b>ơ</b> are ' +
+      'three different letters, and so are <b>a</b>, <b>ă</b> and <b>â</b>.',
+    items: [
+      { vi: 'cơm', en: 'rice (cooked)', respell: 'kerm', note: 'Say "worm" without the w or the r. That is ơ.' },
+      { vi: 'con', en: 'child / animal counter', respell: 'kawn', note: 'Open o, closer to "corn" than to "cone".' },
+      { vi: 'cô', en: 'aunt / Miss / teacher', respell: 'koh', note: 'A pure "oh" with no glide — do not let it slide into "ow".' },
+      { vi: 'cu', en: 'uncle (informal)', respell: 'koo', note: 'Plain "oo", lips rounded and forward.' },
+      { vi: 'tư', en: 'fourth', respell: 'ter', note: 'The hard one: an "oo" with your lips spread wide, almost smiling.' },
+      { vi: 'từ', en: 'word / from', respell: 'ter', note: 'Same ư vowel, falling tone. Practise ư and ơ back to back.' },
+      { vi: 'ăn', en: 'to eat', respell: 'ang', note: 'ă is a short, clipped a. Half the length of the a in "an".' },
+      { vi: 'ân', en: 'favour, grace', respell: 'ung', note: 'â is the vowel in "cut", short and central.' },
+      { vi: 'an', en: 'peace, safe', respell: 'ahn', note: 'Plain a is long and open, as in "father".' },
+      { vi: 'đêm', en: 'night', respell: 'dem', note: 'ê is "ay" held perfectly flat, with no y-glide at the end.' },
+      { vi: 'em', en: 'younger person / you', respell: 'em', note: 'Plain e is the vowel in "bet", more open than ê.' },
+      { vi: 'mưa', en: 'rain', respell: 'mer-uh', note: 'ưa glides from the spread-lip ư into a light uh.' },
+      { vi: 'người', en: 'person', respell: 'nger-ee', note: 'Starts with ng- and runs ươ together. Take it slowly.' },
+    ],
+  },
+
+  {
+    id: 'consonants',
+    title: 'Consonants & word endings',
+    subtitle: 'đ, kh, ng- and the endings you swallow',
+    icon: '🗣️',
+    intro:
+      'Two habits to build. First, <b>ng-</b> can start a word — English only puts it at the end, ' +
+      'so practise "singer" and then chop off the "si". Second, Vietnamese final consonants are ' +
+      '<b>unreleased</b>: you shape your mouth for the -t, -c or -p and simply stop, with no ' +
+      'puff of air. Releasing them is the single loudest giveaway of an English accent.',
+    items: [
+      { vi: 'đi', en: 'to go', respell: 'dee', note: 'đ with the crossbar is an English d. Plain d is not — see below.' },
+      { vi: 'da', en: 'skin', respell: 'yah', note: 'In the south, d sounds like y. Northern speakers say z.', northNote: 'Sounds like "zah".' },
+      { vi: 'không', en: 'no / not', respell: 'khohng', note: 'kh is the rasp in Scottish "loch". Your single most-used word.' },
+      { vi: 'ngon', en: 'delicious', respell: 'ngawn', note: 'Start with the ng of "singer". Worth drilling — you will use it at dinner.' },
+      { vi: 'nhà', en: 'house, home', respell: 'nyah', note: 'nh is the ny in "canyon".' },
+      { vi: 'trà', en: 'tea', respell: 'trah', note: 'Southern tr is a retroflex "tr", tongue curled back.', northNote: 'Merges with ch — sounds like "chah".' },
+      { vi: 'xin', en: 'to ask, please', respell: 'sin', note: 'x is a plain s.' },
+      { vi: 'sáu', en: 'six', respell: 'sow', note: 'Southern s is a retroflex "sh". Northern s is plain s.', northNote: 'Sounds like "sow" with a flat s.' },
+      { vi: 'phở', en: 'pho (noodle soup)', respell: 'fer', note: 'ph is f, and the vowel is ơ. It is "fuh", never "foe".' },
+      { vi: 'gia đình', en: 'family', respell: 'yah ding', note: 'gi behaves like southern d — a y-sound.', northNote: '"zah ding".' },
+      { vi: 'một', en: 'one', respell: 'moht', note: 'Set your tongue for the t and stop. No release, no "tuh".' },
+      { vi: 'các', en: 'plural marker', respell: 'kahk', note: 'Same rule for -c: shape it, stop, done.' },
+      { vi: 'đẹp', en: 'beautiful', respell: 'dep', note: 'Lips close on the p and stay closed.' },
+      { vi: 'sách', en: 'book', respell: 'sahk', note: 'Final -ch is a light k made far forward in the mouth.' },
+    ],
+  },
+
+  {
+    id: 'greetings',
+    title: 'Hello & thank you',
+    subtitle: 'The eight phrases that carry you',
+    icon: '👋',
+    intro:
+      'These are the phrases that will get you a smile in a Footscray or Cabramatta shop. ' +
+      '<b>Xin chào</b> is textbook-correct but a touch formal — once you have the next lesson ' +
+      'on pronouns, "chào" plus the right pronoun sounds far more natural.',
+    items: [
+      { vi: 'xin chào', en: 'hello', respell: 'sin jow', note: 'Southern ch sounds like the j in "jaw". Safe with anyone, slightly formal.', northNote: '"sin chow" with a hard ch.' },
+      { vi: 'chào', en: 'hi / bye', respell: 'jow', note: 'Never used alone — always add a pronoun, as in "chào anh".' },
+      { vi: 'cảm ơn', en: 'thank you', respell: 'kahm ern', note: 'ơn is exactly our "urn" with no r. Add a pronoun: "cảm ơn chị".' },
+      { vi: 'cảm ơn nhiều', en: 'thanks very much', respell: 'kahm ern nyew', note: 'nhiều means "much". Warmer than cảm ơn on its own.' },
+      { vi: 'không có gì', en: "you're welcome", respell: 'khohng kaw yee', note: 'Literally "there is nothing". The standard reply to thanks.' },
+      { vi: 'xin lỗi', en: 'sorry / excuse me', respell: 'sin loy', note: 'Also how you get someone\'s attention before asking a question.' },
+      { vi: 'tạm biệt', en: 'goodbye', respell: 'tahm byet', note: 'Fairly formal. Day to day, people just say "chào" plus a pronoun.' },
+      { vi: 'hẹn gặp lại', en: 'see you again', respell: 'hen gahp lai', note: 'Friendly sign-off, roughly "see you round".' },
+      { vi: 'dạ', en: 'yes / polite marker', respell: 'yah', note: 'Southern politeness in one syllable. Put it in front of anything you say to an elder.', northNote: 'Northerners use "vâng" (vung).' },
+      { vi: 'không', en: 'no', respell: 'khohng', note: 'Also turns any sentence into a question when placed at the end.' },
+      { vi: 'khỏe không', en: 'how are you?', respell: 'kwair khohng', note: 'Literally "well or not". Say "Anh khỏe không?" to an older man.' },
+      { vi: 'tôi khỏe', en: "I'm well", respell: 'toy kwair', note: 'The expected answer. Add "cảm ơn" after it.' },
+    ],
+  },
+
+  {
+    id: 'pronouns',
+    title: 'Who are you talking to?',
+    subtitle: 'Pronouns are about age, not gender alone',
+    icon: '👥',
+    intro:
+      'There is no all-purpose "you" in Vietnamese. You pick a word based on the other ' +
+      "person's age relative to yours, and you use that same word where English uses their name. " +
+      'Getting this right matters more to native ears than your tones do. When genuinely unsure, ' +
+      '<b>anh</b> for a man and <b>chị</b> for a woman near your own age is a safe, slightly ' +
+      'flattering default.',
+    items: [
+      { vi: 'tôi', en: 'I, me (neutral)', respell: 'toy', note: 'Safe with strangers. Among friends it can sound a little distant.' },
+      { vi: 'anh', en: 'older brother / you (m)', respell: 'ang', note: 'Any man a bit older than you. Also how a woman addresses her partner.' },
+      { vi: 'chị', en: 'older sister / you (f)', respell: 'jee', note: 'Any woman a bit older than you. The workhorse for shop staff.', northNote: '"chee" with a hard ch.' },
+      { vi: 'em', en: 'younger person / you', respell: 'em', note: 'Anyone clearly younger. Also how you refer to yourself to an elder.' },
+      { vi: 'bạn', en: 'friend / you (peer)', respell: 'bahn', note: 'Neutral and common in textbooks and with same-age strangers.' },
+      { vi: 'cô', en: 'aunt / Miss / you (older f)', respell: 'koh', note: 'A woman of your parents\' generation. Also means teacher.' },
+      { vi: 'chú', en: 'uncle / you (older m)', respell: 'joo', note: 'A man of your parents\' generation.', northNote: '"choo".' },
+      { vi: 'bác', en: 'you (notably older)', respell: 'bahk', note: 'Older than your parents. Respectful and very safe with elders.' },
+      { vi: 'ông', en: 'grandfather / sir', respell: 'ohng', note: 'Elderly man, or formal address.' },
+      { vi: 'bà', en: 'grandmother / madam', respell: 'bah', note: 'Elderly woman, or formal address.' },
+      { vi: 'chúng tôi', en: 'we (not you)', respell: 'joong toy', note: 'Excludes the person you are speaking to.' },
+      { vi: 'anh ơi', en: 'excuse me! (to a man)', respell: 'ang er-ee', note: 'ơi calls out to someone. This is how you flag down a waiter.' },
+      { vi: 'chị ơi', en: 'excuse me! (to a woman)', respell: 'jee er-ee', note: 'The single most useful phrase in any Vietnamese restaurant.' },
+    ],
+  },
+
+  {
+    id: 'numbers',
+    title: 'Numbers',
+    subtitle: 'Counting, prices and a couple of traps',
+    icon: '🔢',
+    intro:
+      'Two irregularities to watch. After ten, <b>một</b> (one) becomes <b>mốt</b> and <b>năm</b> ' +
+      '(five) becomes <b>lăm</b>: twenty-one is "hai mươi mốt", twenty-five is "hai mươi lăm". ' +
+      'And <b>mười</b> (ten) flattens to <b>mươi</b> inside larger numbers.',
+    items: [
+      { vi: 'một', en: 'one', respell: 'moht', note: 'Unreleased final t.' },
+      { vi: 'hai', en: 'two', respell: 'hai', note: 'Rhymes with "high".' },
+      { vi: 'ba', en: 'three', respell: 'bah', note: 'Level tone, long open a.' },
+      { vi: 'bốn', en: 'four', respell: 'bohn', note: 'Rising tone. Watch the pure ô.' },
+      { vi: 'năm', en: 'five', respell: 'nahm', note: 'Also means "year". Becomes lăm after a ten.' },
+      { vi: 'sáu', en: 'six', respell: 'sow', note: 'Rhymes with "cow".' },
+      { vi: 'bảy', en: 'seven', respell: 'bye', note: 'Dipping tone.' },
+      { vi: 'tám', en: 'eight', respell: 'tahm', note: 'Rising tone, unaspirated t.' },
+      { vi: 'chín', en: 'nine', respell: 'jeen', note: 'Also means "ripe" or "cooked through".', northNote: '"cheen".' },
+      { vi: 'mười', en: 'ten', respell: 'mer-ee', note: 'Falling tone on the ươ glide.' },
+      { vi: 'mười lăm', en: 'fifteen', respell: 'mer-ee lahm', note: 'Note năm turning into lăm.' },
+      { vi: 'hai mươi', en: 'twenty', respell: 'hai mer-ee', note: 'Ten flattens to mươi here.' },
+      { vi: 'hai mươi mốt', en: 'twenty-one', respell: 'hai mer-ee moht', note: 'And một becomes mốt.' },
+      { vi: 'một trăm', en: 'one hundred', respell: 'moht trahm', note: 'trăm has the short, clipped ă.' },
+      { vi: 'một nghìn', en: 'one thousand', respell: 'moht ngeen', note: 'Southerners usually say "ngàn" instead.' },
+    ],
+  },
+
+  {
+    id: 'cafe',
+    title: 'Café & restaurant',
+    subtitle: 'Ordering with confidence',
+    icon: '🍜',
+    intro:
+      'Ordering runs on one pattern: <b>Cho tôi</b> ("give me") plus what you want. ' +
+      'Open with "Chị ơi!" to get attention, order with "Cho tôi…", and close with ' +
+      '"Tính tiền" for the bill. That is a whole meal handled.',
+    items: [
+      { vi: 'cho tôi', en: 'I would like…', respell: 'jaw toy', note: 'Literally "give me". Put any dish after it.', northNote: '"chaw toy".' },
+      { vi: 'phở bò', en: 'beef pho', respell: 'fer baw', note: 'Remember: "fer", not "foe".' },
+      { vi: 'phở gà', en: 'chicken pho', respell: 'fer gah', note: 'gà is chicken; the falling tone matters.' },
+      { vi: 'bánh mì', en: 'Vietnamese roll', respell: 'bang mee', note: 'bánh has a rising tone; mì falls.' },
+      { vi: 'cà phê sữa đá', en: 'iced milk coffee', respell: 'kah fay ser-uh dah', note: 'Literally coffee-milk-ice. The national drink.' },
+      { vi: 'cơm tấm', en: 'broken rice', respell: 'kerm tum', note: 'A Saigon staple you will find all over Melbourne and Sydney.' },
+      { vi: 'gỏi cuốn', en: 'fresh rice paper rolls', respell: 'goy koon', note: 'The unfried ones. Not to be confused with chả giò.' },
+      { vi: 'nước', en: 'water', respell: 'nerk', note: 'Say "cho tôi nước" for a glass of water.' },
+      { vi: 'không cay', en: 'not spicy', respell: 'khohng kai', note: 'cay is spicy. Drop the không if you want the heat.' },
+      { vi: 'ăn chay', en: 'vegetarian', respell: 'ang jai', note: '"Tôi ăn chay" — I am vegetarian.', northNote: '"ang chai".' },
+      { vi: 'ngon quá', en: 'so delicious!', respell: 'ngawn kwah', note: 'quá means "very". Say this and you will make someone\'s day.' },
+      { vi: 'no rồi', en: "I'm full", respell: 'naw roy', note: 'Polite way to decline a third helping.' },
+      { vi: 'tính tiền', en: 'the bill, please', respell: 'ting tyen', note: 'Literally "calculate the money".' },
+      { vi: 'mang về', en: 'takeaway', respell: 'mahng vay', note: 'Literally "carry back". Add it to the end of your order.' },
+    ],
+  },
+
+  {
+    id: 'directions',
+    title: 'Out and about',
+    subtitle: 'Asking where things are',
+    icon: '🧭',
+    intro:
+      'The pattern is simple and reversed from English: the thing comes first, then ' +
+      '<b>ở đâu</b> ("at where"). "Nhà vệ sinh ở đâu?" is literally "toilet at where?". ' +
+      'Learn the frame and swap the noun.',
+    items: [
+      { vi: 'ở đâu', en: 'where?', respell: 'er dow', note: 'Goes at the end of the sentence, not the start.' },
+      { vi: 'nhà vệ sinh', en: 'toilet', respell: 'nyah vay sing', note: 'Literally "hygiene house". The polite term.' },
+      { vi: 'bên trái', en: 'on the left', respell: 'ben trai', note: 'trái also means "fruit".' },
+      { vi: 'bên phải', en: 'on the right', respell: 'ben fai', note: 'ph is f, and phải has the dipping tone.' },
+      { vi: 'đi thẳng', en: 'go straight', respell: 'dee thahng', note: 'th is a strongly puffed t, not the th of "the".' },
+      { vi: 'gần', en: 'near', respell: 'gun', note: 'â is the vowel in "cut".' },
+      { vi: 'xa', en: 'far', respell: 'sah', note: 'Level tone, plain s.' },
+      { vi: 'bao xa', en: 'how far?', respell: 'bao sah', note: 'bao starts the "how much/many" questions.' },
+      { vi: 'ở đây', en: 'here', respell: 'er day', note: 'Useful when pointing at a map.' },
+      { vi: 'chợ', en: 'market', respell: 'jer', note: 'The ơ vowel again.', northNote: '"cher".' },
+      { vi: 'nhà ga', en: 'station', respell: 'nyah gah', note: 'For trains. A bus stop is "trạm xe buýt".' },
+      { vi: 'bệnh viện', en: 'hospital', respell: 'beng vyen', note: 'Worth knowing even if you never need it.' },
+      { vi: 'giúp tôi', en: 'help me', respell: 'yoop toy', note: 'gi is a y-sound in the south.', northNote: '"zoop toy".' },
+    ],
+  },
+
+  {
+    id: 'shopping',
+    title: 'Shopping & money',
+    subtitle: 'Prices, haggling and paying',
+    icon: '🛍️',
+    intro:
+      'One phrase does most of the work: <b>bao nhiêu tiền</b>, "how much money". ' +
+      'In markets a little friendly bargaining is expected; in shops with marked prices it is not.',
+    items: [
+      { vi: 'bao nhiêu tiền', en: 'how much is it?', respell: 'bao nyew tyen', note: 'The three syllables run together fast in speech.' },
+      { vi: 'cái này', en: 'this one', respell: 'kai nai', note: 'Point and say it. Endlessly useful.' },
+      { vi: 'cái kia', en: 'that one', respell: 'kai kyah', note: 'For the thing further away.' },
+      { vi: 'mắc quá', en: 'too expensive', respell: 'mahk kwah', note: 'The southern word. Say it with a smile in a market.', northNote: 'Northerners say "đắt quá" (daht kwah).' },
+      { vi: 'rẻ', en: 'cheap', respell: 'reh', note: 'Southern r is rolled slightly.', northNote: 'Sounds like "zeh".' },
+      { vi: 'bớt được không', en: 'can you come down?', respell: 'bert derk khohng', note: 'The polite opening move when haggling.' },
+      { vi: 'tôi lấy cái này', en: "I'll take this one", respell: 'toy lay kai nai', note: 'lấy means "to take".' },
+      { vi: 'có', en: 'to have / yes', respell: 'kaw', note: 'Answering "có" to a question means yes.' },
+      { vi: 'không có', en: "don't have", respell: 'khohng kaw', note: 'What you will hear when something is sold out.' },
+      { vi: 'tiền mặt', en: 'cash', respell: 'tyen maht', note: 'Literally "face money".' },
+      { vi: 'thẻ', en: 'card', respell: 'teh', note: 'As in a bank card. th is the puffed t.' },
+      { vi: 'nghìn', en: 'thousand (đồng)', respell: 'ngeen', note: 'Prices are quoted in thousands — "hai mươi nghìn" is 20,000.' },
+    ],
+  },
+
+  {
+    id: 'smalltalk',
+    title: 'Getting to know you',
+    subtitle: 'Names, where you are from, small talk',
+    icon: '💬',
+    intro:
+      'Telling someone you are Australian and learning Vietnamese almost always earns ' +
+      'goodwill and a slower speaking speed. These phrases buy you both.',
+    items: [
+      { vi: 'tên bạn là gì', en: "what's your name?", respell: 'ten bahn lah yee', note: 'Swap bạn for anh, chị or em to suit.', northNote: '…lah zee.' },
+      { vi: 'tôi tên là', en: 'my name is…', respell: 'toy ten lah', note: 'Put your name straight after.' },
+      { vi: 'rất vui được gặp bạn', en: 'pleased to meet you', respell: 'ruht vooy derk gahp bahn', note: 'A mouthful — take it one syllable at a time.' },
+      { vi: 'tôi là người Úc', en: "I'm Australian", respell: 'toy lah nger-ee ook', note: 'Úc is Australia. This one always gets a warm reaction.' },
+      { vi: 'tôi đến từ Melbourne', en: "I'm from Melbourne", respell: 'toy den ter Melbourne', note: 'đến từ is "come from". Swap in your own city.' },
+      { vi: 'tôi đang học tiếng Việt', en: "I'm learning Vietnamese", respell: 'toy dahng hawk tyeng vyet', note: 'đang marks an action in progress.' },
+      { vi: 'bạn khỏe không', en: 'how are you?', respell: 'bahn kwair khohng', note: 'The full form of the greeting from lesson four.' },
+      { vi: 'bao nhiêu tuổi', en: 'how old are you?', respell: 'bao nyew too-oy', note: 'Not rude here — it tells people which pronoun to use.' },
+      { vi: 'gia đình', en: 'family', respell: 'yah ding', note: 'A common and safe topic of conversation.', northNote: '"zah ding".' },
+      { vi: 'công việc', en: 'work, job', respell: 'kohng vyek', note: '"Công việc thế nào?" — how is work?' },
+      { vi: 'thích', en: 'to like', respell: 'tik', note: '"Tôi thích phở" — I like pho.' },
+      { vi: 'người Việt', en: 'Vietnamese person', respell: 'nger-ee vyet', note: 'Practise that initial ng-.' },
+    ],
+  },
+
+  {
+    id: 'stuck',
+    title: "When you're stuck",
+    subtitle: 'Repair phrases that keep you talking',
+    icon: '🆘',
+    intro:
+      'Learn these early. The moment a conversation runs ahead of you, these phrases keep ' +
+      'it alive instead of letting it collapse into English. <b>Nói chậm lại được không?</b> ' +
+      'is the single most valuable sentence in this app.',
+    items: [
+      { vi: 'tôi không hiểu', en: "I don't understand", respell: 'toy khohng hyew', note: 'hiểu has the dipping tone.' },
+      { vi: 'tôi hiểu rồi', en: 'I understand now', respell: 'toy hyew roy', note: 'rồi marks something now completed.' },
+      { vi: 'nói chậm lại được không', en: 'could you speak slower?', respell: 'noy jum lai derk khohng', note: 'Ends with "được không", the all-purpose "is that ok?".', northNote: '…chum lai…' },
+      { vi: 'nói lại được không', en: 'could you say that again?', respell: 'noy lai derk khohng', note: 'Same frame, swapping the verb.' },
+      { vi: 'cái này tiếng Việt gọi là gì', en: 'what is this called in Vietnamese?', respell: 'kai nai tyeng vyet goy lah yee', note: 'Point at the thing. The fastest way to learn new words.' },
+      { vi: 'bạn nói tiếng Anh không', en: 'do you speak English?', respell: 'bahn noy tyeng ang khohng', note: 'The safety net.' },
+      { vi: 'tôi nói tiếng Việt ít', en: 'I speak a little Vietnamese', respell: 'toy noy tyeng vyet eet', note: 'Sets expectations and usually slows people down.' },
+      { vi: 'xin lỗi', en: 'sorry / excuse me', respell: 'sin loy', note: 'Works as an apology and as an attention-getter.' },
+      { vi: 'không sao', en: 'no worries', respell: 'khohng sao', note: 'The Vietnamese "she\'ll be right". Very common.' },
+      { vi: 'từ từ', en: 'slowly, hang on', respell: 'ter ter', note: 'Both syllables use the spread-lip ư.' },
+      { vi: 'đợi một chút', en: 'wait a moment', respell: 'der-ee moht joot', note: 'Buys you time to assemble a sentence.', northNote: '…moht choot.' },
+      { vi: 'được', en: 'ok / can', respell: 'derk', note: 'Agreement, permission and ability all in one word.' },
+    ],
+  },
+];
+
+const LESSON_BY_ID = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
+
+/** Stable global id for a card, used as the progress key. */
+function cardId(lessonId, index) {
+  return `${lessonId}:${index}`;
+}
+
+const TOTAL_CARDS = LESSONS.reduce((n, l) => n + l.items.length, 0);
+
+/* ------------------------------------------------------------ */
+
+/**
+ * Progress persistence.
+ *
+ * Everything lives in one localStorage key so a save is a single atomic write.
+ * The state records three separate things:
+ *   - `place`  : exactly where the learner was, so we can drop them back there
+ *   - `cards`  : per-card Leitner box + due date, driving the review queue
+ *   - `streak` : day-to-day consistency
+ *
+ * Writes are debounced because card interactions come in bursts, but we also
+ * flush on page hide so closing the tab mid-lesson never loses your spot.
+ */
+
+const KEY = 'tvo.progress.v1';
+const SETTINGS_KEY = 'tvo.settings.v1';
+
+/** Leitner intervals in days, indexed by box. Box 0 is "just learned". */
+const INTERVALS = [0, 1, 3, 7, 16, 35];
+const MAX_BOX = INTERVALS.length - 1;
+
+const DEFAULT_STATE = {
+  place: null, // { lessonId, index }
+  cards: {}, // cardId -> { box, due, seen, lapses }
+  streak: { count: 0, lastDay: null, best: 0 },
+  stats: { cardsStudied: 0, sessions: 0 },
+  lastVisit: null,
+};
+
+const DEFAULT_SETTINGS = {
+  dialect: 'south', // 'south' | 'north'
+  rate: 0.85, // TTS playback rate for normal speed
+  slowRate: 0.5,
+  voiceURI: null,
+  autoplay: true, // speak a card automatically when it appears
+};
+
+function today() {
+  // Local calendar day, so a streak rolls over at the learner's midnight.
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function daysBetween(a, b) {
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
+}
+
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return structuredClone(fallback);
+    // Merge rather than replace, so a state saved by an older build still
+    // loads once new fields are added.
+    return { ...structuredClone(fallback), ...JSON.parse(raw) };
+  } catch {
+    return structuredClone(fallback);
+  }
+}
+
+const state = read(KEY, DEFAULT_STATE);
+const settings = read(SETTINGS_KEY, DEFAULT_SETTINGS);
+
+let pending = null;
+let storageWorks = true;
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Private browsing or a full quota. Everything still works for this
+    // session; the UI warns once so the learner is not surprised later.
+    storageWorks = false;
+    document.dispatchEvent(new CustomEvent('storage-unavailable'));
+  }
+}
+
+function save() {
+  if (pending) clearTimeout(pending);
+  pending = setTimeout(flush, 250);
+}
+
+function flush() {
+  if (pending) {
+    clearTimeout(pending);
+    pending = null;
+  }
+  state.lastVisit = Date.now();
+  write(KEY, state);
+  write(SETTINGS_KEY, settings);
+}
+
+function isStorageWorking() {
+  return storageWorks;
+}
+
+// Never lose a spot to a closed tab or a backgrounded phone.
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flush();
+});
+
+/* ------------------------------------------------------------------ place */
+
+function setPlace(lessonId, index) {
+  state.place = { lessonId, index, at: Date.now() };
+  // Written straight through rather than debounced: this is the one value a
+  // learner actively relies on surviving an abrupt close, and it changes at
+  // most once per card view, so there is nothing to batch.
+  flush();
+}
+
+function getPlace() {
+  return state.place;
+}
+
+function clearPlace() {
+  state.place = null;
+  save();
+}
+
+/* ------------------------------------------------------------------ cards */
+
+function getCard(id) {
+  return state.cards[id] || null;
+}
+
+function isKnown(id) {
+  const c = state.cards[id];
+  return !!c && c.box >= 2;
+}
+
+function isSeen(id) {
+  return !!state.cards[id];
+}
+
+/**
+ * Records a review. `good` promotes the card to the next Leitner box;
+ * a miss knocks it back to box 0 so it comes round again quickly.
+ */
+function review(id, good) {
+  const existing = state.cards[id];
+  const box = good ? Math.min((existing?.box ?? -1) + 1, MAX_BOX) : 0;
+  const due = today();
+  const dueDate = new Date();
+  dueDate.setDate(dueDate.getDate() + INTERVALS[box]);
+
+  state.cards[id] = {
+    box,
+    due: `${dueDate.getFullYear()}-${String(dueDate.getMonth() + 1).padStart(2, '0')}-${String(dueDate.getDate()).padStart(2, '0')}`,
+    seen: (existing?.seen ?? 0) + 1,
+    lapses: (existing?.lapses ?? 0) + (good ? 0 : 1),
+    last: due,
+  };
+  state.stats.cardsStudied += 1;
+  touchStreak();
+  save();
+}
+
+/** Cards whose due date has arrived, hardest (lowest box) first. */
+function dueCards() {
+  const now = today();
+  return Object.entries(state.cards)
+    .filter(([, c]) => daysBetween(c.due, now) >= 0)
+    .sort((a, b) => a[1].box - b[1].box || a[1].due.localeCompare(b[1].due))
+    .map(([id]) => id);
+}
+
+function lessonProgress(lesson) {
+  let seen = 0;
+  let known = 0;
+  lesson.items.forEach((_, i) => {
+    const id = `${lesson.id}:${i}`;
+    if (isSeen(id)) seen += 1;
+    if (isKnown(id)) known += 1;
+  });
+  return { seen, known, total: lesson.items.length };
+}
+
+/* ----------------------------------------------------------------- streak */
+
+function touchStreak() {
+  const now = today();
+  const s = state.streak;
+  if (s.lastDay === now) return;
+  const gap = s.lastDay ? daysBetween(s.lastDay, now) : null;
+  s.count = gap === 1 ? s.count + 1 : 1;
+  s.lastDay = now;
+  s.best = Math.max(s.best || 0, s.count);
+  save();
+}
+
+/** A streak is only current if it was touched today or yesterday. */
+function currentStreak() {
+  const s = state.streak;
+  if (!s.lastDay) return 0;
+  const gap = daysBetween(s.lastDay, today());
+  return gap <= 1 ? s.count : 0;
+}
+
+/* ------------------------------------------------------------------ admin */
+
+function resetProgress() {
+  Object.assign(state, structuredClone(DEFAULT_STATE));
+  flush();
+}
+
+function exportProgress() {
+  return JSON.stringify({ state, settings }, null, 2);
+}
+
+function importProgress(json) {
+  const parsed = JSON.parse(json);
+  if (!parsed || typeof parsed !== 'object' || !parsed.state) {
+    throw new Error('That file does not look like a saved progress file.');
+  }
+  Object.assign(state, structuredClone(DEFAULT_STATE), parsed.state);
+  if (parsed.settings) Object.assign(settings, parsed.settings);
+  flush();
+}
+
+/* ------------------------------------------------------------ */
+
+const store = { MAX_BOX, state, settings, save, flush, isStorageWorking, setPlace, getPlace, clearPlace, getCard, isKnown, isSeen, review, dueCards, lessonProgress, touchStreak, currentStreak, resetProgress, exportProgress, importProgress };
+
+/* ------------------------------------------------------------ */
+
+/**
+ * Speech playback and learner recording.
+ *
+ * Playback uses the browser's built-in speech synthesis. Vietnamese voice
+ * availability varies a lot by platform, so `voiceStatus()` reports what we
+ * actually found and the UI degrades honestly rather than silently playing
+ * an English voice mangling Vietnamese.
+ *
+ * Recording uses MediaRecorder purely locally — audio never leaves the
+ * device, is never uploaded, and is dropped when you move to the next card.
+ */
+
+
+let voices = [];
+let settled = false; // true once we've stopped expecting more voices to appear
+const listeners = new Set();
+
+function refreshVoices() {
+  voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  if (voices.length) settled = true;
+  listeners.forEach((fn) => fn());
+}
+
+if (window.speechSynthesis) {
+  refreshVoices();
+  // Chrome populates the list asynchronously and fires this once ready.
+  window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+  // Safari sometimes never fires the event; poll briefly as a backstop. If
+  // the list is still empty when the poll expires we stop reporting
+  // "loading" and tell the learner plainly that there is no voice, rather
+  // than leaving a spinner up forever.
+  let tries = 0;
+  const poll = setInterval(() => {
+    if (voices.length || ++tries > 20) {
+      clearInterval(poll);
+      settled = true;
+      listeners.forEach((fn) => fn());
+    } else {
+      refreshVoices();
+    }
+  }, 250);
+} else {
+  settled = true;
+}
+
+function onVoicesChanged(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function vietnameseVoices() {
+  return voices.filter((v) => /^vi\b|vi[-_]VN/i.test(v.lang));
+}
+
+function allVoices() {
+  return voices;
+}
+
+function voiceStatus() {
+  if (!window.speechSynthesis) return 'unsupported';
+  if (!settled) return 'loading';
+  return vietnameseVoices().length ? 'ok' : 'no-vietnamese';
+}
+
+function canSpeak() {
+  return voiceStatus() === 'ok';
+}
+
+function pickVoice() {
+  const vi = vietnameseVoices();
+  if (settings.voiceURI) {
+    const chosen = voices.find((v) => v.voiceURI === settings.voiceURI);
+    if (chosen) return chosen;
+  }
+  return vi[0] || null;
+}
+
+/**
+ * Speaks Vietnamese text. Resolves when playback finishes so callers can
+ * chain syllables without guessing at timings.
+ */
+function speak(text, { slow = false, rate } = {}) {
+  return new Promise((resolve) => {
+    const voice = pickVoice();
+    // Deliberately refuse rather than fall back to the default voice: an
+    // English synth reading "phở" teaches the wrong sounds, which is worse
+    // for a pronunciation course than no audio at all. The UI shows the
+    // learner how to install a real Vietnamese voice instead.
+    if (!window.speechSynthesis || !voice) {
+      document.dispatchEvent(new CustomEvent('no-vietnamese-voice'));
+      return resolve(false);
+    }
+    window.speechSynthesis.cancel();
+
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice.lang || 'vi-VN';
+    u.rate = rate ?? (slow ? settings.slowRate : settings.rate);
+    u.pitch = 1;
+
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      resolve(ok);
+    };
+    u.onend = () => finish(true);
+    u.onerror = () => finish(false);
+    // Chrome can drop long utterances silently; a generous timeout keeps
+    // any chained playback from stalling forever.
+    setTimeout(() => finish(false), 1000 + text.length * 400);
+
+    window.speechSynthesis.speak(u);
+  });
+}
+
+/** Speaks each syllable in turn with a gap, for the tone-by-tone drill. */
+async function speakSyllables(syllables, gapMs = 420) {
+  for (const s of syllables) {
+    await speak(s, { slow: true });
+    await new Promise((r) => setTimeout(r, gapMs));
+  }
+}
+
+function stopSpeaking() {
+  window.speechSynthesis?.cancel();
+}
+
+function setVoice(voiceURI) {
+  settings.voiceURI = voiceURI || null;
+  save();
+}
+
+/* -------------------------------------------------------------- recording */
+
+let recorder = null;
+let chunks = [];
+let stream = null;
+let lastClipUrl = null;
+
+function canRecord() {
+  return !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+}
+
+async function startRecording() {
+  if (!canRecord()) throw new Error('Recording is not supported in this browser.');
+  stopSpeaking();
+  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => {
+    if (e.data.size) chunks.push(e.data);
+  };
+  recorder.start();
+}
+
+function stopRecording() {
+  return new Promise((resolve) => {
+    if (!recorder || recorder.state === 'inactive') return resolve(null);
+    recorder.onstop = () => {
+      // Release the mic so the browser's recording indicator switches off.
+      stream?.getTracks().forEach((t) => t.stop());
+      stream = null;
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      recorder = null;
+      revokeClip();
+      lastClipUrl = URL.createObjectURL(blob);
+      resolve(lastClipUrl);
+    };
+    recorder.stop();
+  });
+}
+
+function isRecording() {
+  return !!recorder && recorder.state === 'recording';
+}
+
+/** Frees the previous clip's object URL; clips are per-card and disposable. */
+function revokeClip() {
+  if (lastClipUrl) {
+    URL.revokeObjectURL(lastClipUrl);
+    lastClipUrl = null;
+  }
+}
+
+function currentClip() {
+  return lastClipUrl;
+}
+
+/* ------------------------------------------------------------ */
+
+const audio = { onVoicesChanged, vietnameseVoices, allVoices, voiceStatus, canSpeak, speak, speakSyllables, stopSpeaking, setVoice, canRecord, startRecording, stopRecording, isRecording, revokeClip, currentClip };
+
+/* ------------------------------------------------------------ */
+
+/**
+ * App shell: routing, rendering and the study loop.
+ *
+ * Routes are hash-based so the whole thing runs from a static host or even a
+ * local file, and so the learner's position is in the URL as well as in
+ * storage — a bookmark resumes exactly where they were.
+ */
+
+
+
+
+
+
+const app = document.getElementById('app');
+
+/* ---------------------------------------------------------------- helpers */
+
+function el(html) {
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function toneChip(toneKey) {
+  const t = TONES[toneKey];
+  return `<span class="tone-chip" style="--tone:${t.colour}">
+    <svg viewBox="0 0 36 24" aria-hidden="true"><path d="${t.contour}"/></svg>
+    <span>${t.name}</span>
+  </span>`;
+}
+
+function progressRing(pct, size = 40) {
+  const r = size / 2 - 3;
+  const c = 2 * Math.PI * r;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-bg"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fg"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}"/>
+  </svg>`;
+}
+
+function navigate(hash) {
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+
+/**
+ * Index of the first card in a lesson the learner hasn't studied yet.
+ * Falls back to 0 when the lesson is fully covered, so re-opening it starts
+ * a clean pass rather than dead-ending on the completion screen.
+ */
+function firstUnstudied(lesson) {
+  const i = lesson.items.findIndex((_, idx) => !store.isSeen(cardId(lesson.id, idx)));
+  return i === -1 ? 0 : i;
+}
+
+/* ------------------------------------------------------------------- home */
+
+function renderHome() {
+  const place = store.getPlace();
+  const due = store.dueCards().length;
+  // Coverage and mastery are tracked separately: "studied" moves the moment
+  // you work a card, while "mastered" only counts cards that have survived
+  // a couple of spaced reviews. Conflating them made a finished lesson read
+  // as zero progress.
+  const seenTotal = LESSONS.reduce((n, l) => n + store.lessonProgress(l).seen, 0);
+  const knownTotal = LESSONS.reduce((n, l) => n + store.lessonProgress(l).known, 0);
+
+  let resumeHtml = '';
+  if (place && LESSON_BY_ID[place.lessonId]) {
+    const lesson = LESSON_BY_ID[place.lessonId];
+    const item = lesson.items[place.index];
+    resumeHtml = `
+      <button class="resume card-surface" data-go="#/lesson/${lesson.id}/${place.index}">
+        <div class="resume-label">Pick up where you left off</div>
+        <div class="resume-lesson">${lesson.icon} ${esc(lesson.title)}</div>
+        <div class="resume-item">${item ? esc(item.vi) : ''} <span>· card ${place.index + 1} of ${lesson.items.length}</span></div>
+        <div class="resume-cta">Continue →</div>
+      </button>`;
+  }
+
+  const streak = store.currentStreak();
+
+  const lessonCards = LESSONS.map((l) => {
+    const p = store.lessonProgress(l);
+    // The bar tracks coverage so it responds to the work you just did; the
+    // mastered count is called out separately.
+    const pct = p.total ? p.seen / p.total : 0;
+    const meta = p.seen
+      ? `${p.seen} of ${p.total} studied${p.known ? ` · ${p.known} mastered` : ''}`
+      : `${p.total} cards`;
+    // Fresh lesson opens its intro; a part-finished one picks up at the first
+    // card you haven't worked yet rather than restarting from the top.
+    const target = p.seen ? firstUnstudied(l) : 'intro';
+    return `<button class="lesson-card card-surface" data-go="#/lesson/${l.id}/${target}">
+      <div class="lesson-icon">${l.icon}</div>
+      <div class="lesson-body">
+        <div class="lesson-title">${esc(l.title)}</div>
+        <div class="lesson-sub">${esc(l.subtitle)}</div>
+        <div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div>
+        <div class="lesson-meta">${meta}</div>
+      </div>
+      ${progressRing(pct, 34)}
+    </button>`;
+  }).join('');
+
+  return `
+    <section class="hero">
+      <h1>Tania Lea B learning Vietnamese</h1>
+      <p class="lede">Vietnamese for Australians — built around how the words actually sound.</p>
+      <div class="stat-row">
+        <div class="stat"><b>${seenTotal}<small>/${TOTAL_CARDS}</small></b><span>studied</span></div>
+        <div class="stat"><b>${knownTotal}</b><span>mastered</span></div>
+        <div class="stat"><b>${streak}</b><span>day streak</span></div>
+      </div>
+    </section>
+
+    ${resumeHtml}
+
+    <div class="quick-row">
+      <button class="quick card-surface" data-go="#/review">
+        <span class="quick-icon">🔁</span>
+        <span><b>Review</b><small>${due ? `${due} card${due === 1 ? '' : 's'} ready` : 'Nothing due yet'}</small></span>
+      </button>
+      <button class="quick card-surface" data-go="#/ears">
+        <span class="quick-icon">👂</span>
+        <span><b>Tone training</b><small>Hear the six tones apart</small></span>
+      </button>
+    </div>
+
+    <h2 class="section-head">Lessons</h2>
+    <div class="lesson-list">${lessonCards}</div>
+
+    <h2 class="section-head">How to read the respellings</h2>
+    <div class="key card-surface">
+      <p class="key-intro">Respellings are written for an Australian ear. Because we don't pronounce our r's, "er" is a very close match for Vietnamese <b>ơ</b>.</p>
+      <dl>${VOWEL_KEY.map((k) => `<div><dt>${esc(k.sym)}</dt><dd>${esc(k.as)}</dd></div>`).join('')}</dl>
+    </div>`;
+}
+
+/* ----------------------------------------------------------------- lesson */
+
+let recordingState = { active: false, clip: null };
+
+function renderCard(lesson, index, { reviewQueue = null } = {}) {
+  const item = lesson.items[index];
+  const id = cardId(lesson.id, index);
+  const sylls = syllablesOf(item);
+  const card = store.getCard(id);
+  const north = settings.dialect === 'north';
+
+  const syllHtml = sylls.map((s, i) => {
+    const t = TONES[s.tone];
+    return `<button class="syll" data-say="${esc(s.text)}" style="--tone:${t.colour}" title="Tap to hear this syllable">
+      <span class="syll-vi">${esc(s.text)}</span>
+      ${s.respell ? `<span class="syll-re">${esc(s.respell)}</span>` : ''}
+      <svg class="syll-contour" viewBox="0 0 36 24" aria-hidden="true"><path d="${t.contour}"/></svg>
+      <span class="syll-tone">${t.name}</span>
+    </button>`;
+  }).join('');
+
+  const toneHints = [...new Set(sylls.map((s) => s.tone))]
+    .map((k) => `<li>${toneChip(k)} <span>${esc(TONES[k].hint)}</span></li>`)
+    .join('');
+
+  const dialectNote = north && item.northNote
+    ? `<p class="note north"><b>Northern:</b> ${esc(item.northNote)}</p>`
+    : (!north && item.northNote ? `<p class="note north"><b>Up north they'd say:</b> ${esc(item.northNote)}</p>` : '');
+
+  const total = reviewQueue ? reviewQueue.ids.length : lesson.items.length;
+  const position = reviewQueue ? reviewQueue.index + 1 : index + 1;
+
+  // Be upfront when playback can't work, rather than shipping dead buttons.
+  const speakable = audio.canSpeak();
+  const audioWarning = speakable ? '' : `
+    <div class="audio-warning">
+      <b>No Vietnamese voice on this device.</b>
+      Playback is switched off — an English voice would teach you the wrong sounds.
+      The written cues below still work, and you can still record yourself.
+      <button class="linkish" data-go="#/settings">How to add a voice →</button>
+    </div>`;
+  const dis = speakable ? '' : ' disabled';
+
+  return `
+    <div class="lesson-top">
+      <button class="back" data-go="#/">← Lessons</button>
+      <div class="lesson-crumb">${lesson.icon} ${esc(lesson.title)}</div>
+      <div class="counter">${position} / ${total}</div>
+    </div>
+    <div class="bar lesson-bar"><i style="width:${Math.round((position / total) * 100)}%"></i></div>
+
+    <article class="card card-surface" data-card="${id}">
+      <div class="card-en">${esc(item.en)}</div>
+      <h2 class="card-vi" data-say="${esc(item.vi)}" title="Tap to hear it">${esc(item.vi)}</h2>
+      <div class="card-re">${esc(item.respell)}</div>
+
+      ${audioWarning}
+
+      <div class="controls">
+        <button class="btn primary" data-act="play"${dis}>▶ Play</button>
+        <button class="btn" data-act="slow"${dis}>🐢 Slow</button>
+        <button class="btn" data-act="syllables"${dis}>🎵 Syllable by syllable</button>
+      </div>
+
+      <div class="sylls">${syllHtml}</div>
+
+      ${item.note ? `<p class="note">${esc(item.note)}</p>` : ''}
+      ${dialectNote}
+
+      <details class="tone-help"${card ? '' : ' open'}>
+        <summary>Tone cues in this ${sylls.length > 1 ? 'phrase' : 'word'}</summary>
+        <ul class="tone-hints">${toneHints}</ul>
+      </details>
+
+      <div class="record">
+        <button class="btn record-btn" data-act="record">${recordingState.active ? '⏹ Stop' : '🎙 Record yourself'}</button>
+        <button class="btn" data-act="playback"${recordingState.clip ? '' : ' disabled'}>🔊 Hear your take</button>
+        <button class="btn" data-act="compare"${recordingState.clip ? '' : ' disabled'}>⇄ Compare</button>
+      </div>
+      <p class="record-hint">Recording stays on your device — nothing is uploaded.</p>
+    </article>
+
+    <div class="rate">
+      <button class="btn wide again" data-act="again">Needs work</button>
+      <button class="btn wide good" data-act="good">${card && card.box >= 2 ? 'Still got it' : 'Got it'}</button>
+    </div>
+
+    <div class="cardnav">
+      <button class="btn ghost" data-act="prev"${position === 1 ? ' disabled' : ''}>← Previous</button>
+      <button class="btn ghost" data-act="next">Skip →</button>
+    </div>`;
+}
+
+function renderLessonIntro(lesson) {
+  const p = store.lessonProgress(lesson);
+  return `
+    <div class="lesson-top">
+      <button class="back" data-go="#/">← Lessons</button>
+      <div class="lesson-crumb">${lesson.icon} ${esc(lesson.title)}</div>
+      <div class="counter"></div>
+    </div>
+    <article class="card card-surface intro">
+      <h2>${esc(lesson.title)}</h2>
+      <p class="lede">${esc(lesson.subtitle)}</p>
+      <p class="intro-body">${lesson.intro}</p>
+      <button class="btn primary wide" data-go="#/lesson/${lesson.id}/0">
+        ${p.seen ? 'Continue this lesson' : `Start · ${p.total} cards`}
+      </button>
+    </article>`;
+}
+
+function renderLessonDone(lesson) {
+  const p = store.lessonProgress(lesson);
+  const next = LESSONS[LESSONS.findIndex((l) => l.id === lesson.id) + 1];
+  return `
+    <div class="lesson-top">
+      <button class="back" data-go="#/">← Lessons</button>
+      <div class="lesson-crumb">${lesson.icon} ${esc(lesson.title)}</div>
+      <div class="counter"></div>
+    </div>
+    <article class="card card-surface done">
+      <div class="done-mark">✓</div>
+      <h2>End of ${esc(lesson.title)}</h2>
+      <p class="lede">${p.seen} of ${p.total} cards studied${p.known ? `, ${p.known} mastered` : ''}.</p>
+      <p class="intro-body">Nothing counts as mastered until it has survived a couple of spaced reviews, so these will come back over the next few days — that spacing is what moves them into long-term memory.</p>
+      <div class="done-actions">
+        <button class="btn primary wide" data-go="#/lesson/${lesson.id}/0">Go through it again</button>
+        ${next ? `<button class="btn wide" data-go="#/lesson/${next.id}/intro">Next: ${esc(next.title)} →</button>` : ''}
+        <button class="btn wide" data-go="#/ears">Tone ear training</button>
+        <button class="btn ghost wide" data-go="#/">Back to lessons</button>
+      </div>
+    </article>`;
+}
+
+/* ----------------------------------------------------------------- review */
+
+let reviewQueue = null;
+// Cards cleared since entering the review view. Held separately from the
+// queue so the "finished" message survives incidental re-renders, which
+// would otherwise see an empty queue and report nothing was ever due.
+let reviewCleared = 0;
+
+function startReview() {
+  reviewQueue = { ids: store.dueCards(), index: 0 };
+  return reviewQueue;
+}
+
+function resetReviewSession() {
+  reviewQueue = null;
+  reviewCleared = 0;
+}
+
+function renderReview() {
+  if (!reviewQueue || reviewQueue.index >= reviewQueue.ids.length) {
+    if (reviewQueue) reviewCleared += reviewQueue.ids.length;
+    startReview();
+  }
+  if (!reviewQueue.ids.length) {
+    return `
+      <div class="lesson-top"><button class="back" data-go="#/">← Lessons</button>
+      <div class="lesson-crumb">🔁 Review</div><div class="counter"></div></div>
+      <article class="card card-surface done">
+        <div class="done-mark">${reviewCleared ? '✓' : '🌱'}</div>
+        <h2>${reviewCleared ? 'Review finished' : 'Nothing due right now'}</h2>
+        <p class="intro-body">${reviewCleared
+          ? `${reviewCleared} card${reviewCleared === 1 ? '' : 's'} cleared. Come back tomorrow and the next batch will be waiting.`
+          : 'Work through a lesson first — cards appear here on a spaced schedule once you have studied them.'}</p>
+        <button class="btn primary wide" data-go="#/">Back to lessons</button>
+      </article>`;
+  }
+  const [lessonId, idx] = reviewQueue.ids[reviewQueue.index].split(':');
+  const lesson = LESSON_BY_ID[lessonId];
+  if (!lesson || !lesson.items[Number(idx)]) {
+    // Content changed under an old save; drop the stale card and carry on.
+    reviewQueue.index += 1;
+    return renderReview();
+  }
+  return renderCard(lesson, Number(idx), { reviewQueue });
+}
+
+/* ---------------------------------------------------- tone ear training */
+
+let ear = null;
+
+function newEarRound() {
+  const pool = ['ngang', 'huyen', 'sac', 'hoi', 'nga', 'nang'];
+  const syllables = ['ma', 'la', 'ba', 'ca', 'da', 'ta'];
+  const base = syllables[Math.floor(Math.random() * syllables.length)];
+  const tone = pool[Math.floor(Math.random() * pool.length)];
+  const forms = {
+    ngang: base,
+    huyen: base.replace('a', 'à'),
+    sac: base.replace('a', 'á'),
+    hoi: base.replace('a', 'ả'),
+    nga: base.replace('a', 'ã'),
+    nang: base.replace('a', 'ạ'),
+  };
+  ear = { ...ear, tone, text: forms[tone], answered: null, forms };
+  return ear;
+}
+
+function renderEars() {
+  if (!ear) ear = { score: 0, asked: 0 };
+  if (!ear.text) newEarRound();
+
+  const options = ['ngang', 'huyen', 'sac', 'hoi', 'nga', 'nang'].map((k) => {
+    let cls = 'ear-opt';
+    if (ear.answered) {
+      if (k === ear.tone) cls += ' correct';
+      else if (k === ear.answered) cls += ' wrong';
+    }
+    return `<button class="${cls}" data-tone="${k}" style="--tone:${TONES[k].colour}" ${ear.answered ? 'disabled' : ''}>
+      <svg viewBox="0 0 36 24" aria-hidden="true"><path d="${TONES[k].contour}"/></svg>
+      <b>${TONES[k].name}</b><small>${TONES[k].label}</small>
+    </button>`;
+  }).join('');
+
+  // Ear training is audio-only by definition, so say so plainly instead of
+  // presenting a quiz that cannot be answered.
+  if (!audio.canSpeak()) {
+    return `
+      <div class="lesson-top">
+        <button class="back" data-go="#/">← Lessons</button>
+        <div class="lesson-crumb">👂 Tone training</div>
+        <div class="counter"></div>
+      </div>
+      <article class="card card-surface done">
+        <div class="done-mark">🔇</div>
+        <h2>Needs a Vietnamese voice</h2>
+        <p class="intro-body">This exercise plays a syllable and asks you to name the tone, so it needs a Vietnamese voice installed on your device. The lessons themselves still work without one.</p>
+        <button class="btn primary wide" data-go="#/settings">How to add a voice</button>
+        <button class="btn ghost wide" data-go="#/">Back to lessons</button>
+      </article>`;
+  }
+
+  return `
+    <div class="lesson-top">
+      <button class="back" data-go="#/">← Lessons</button>
+      <div class="lesson-crumb">👂 Tone training</div>
+      <div class="counter">${ear.score} / ${ear.asked}</div>
+    </div>
+    <article class="card card-surface ear">
+      <p class="lede">Play the syllable and pick the tone you hear.</p>
+      <button class="btn primary big-play" data-act="ear-play">▶ Play sound</button>
+      <div class="ear-grid">${options}</div>
+      ${ear.answered ? `
+        <div class="ear-reveal">
+          <div class="ear-answer ${ear.answered === ear.tone ? 'ok' : 'no'}">
+            ${ear.answered === ear.tone ? 'Correct' : 'Not quite'} — that was
+            <b style="color:${TONES[ear.tone].colour}">${ear.text}</b> (${TONES[ear.tone].name}).
+          </div>
+          <p class="note">${esc(TONES[ear.tone].hint)}</p>
+          <div class="ear-compare">
+            ${Object.entries(ear.forms).map(([k, v]) => `<button class="mini" data-say="${esc(v)}" style="--tone:${TONES[k].colour}">${esc(v)}</button>`).join('')}
+          </div>
+          <button class="btn primary wide" data-act="ear-next">Next →</button>
+        </div>` : ''}
+    </article>`;
+}
+
+/* --------------------------------------------------------------- settings */
+
+function renderSettings() {
+  const status = audio.voiceStatus();
+  const vi = audio.vietnameseVoices();
+  const statusText = {
+    unsupported: 'This browser has no speech synthesis, so playback is unavailable. Recording yourself still works.',
+    loading: 'Looking for installed voices…',
+    'no-vietnamese': 'No Vietnamese voice is installed. Playback would read the words with an English voice, which teaches the wrong sounds, so it is switched off. See the note below to add one.',
+    ok: `Using a Vietnamese voice — ${vi.length} available.`,
+  }[status];
+
+  const voiceOpts = vi.map((v) =>
+    `<option value="${esc(v.voiceURI)}"${settings.voiceURI === v.voiceURI ? ' selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`
+  ).join('');
+
+  return `
+    <div class="lesson-top">
+      <button class="back" data-go="#/">← Lessons</button>
+      <div class="lesson-crumb">⚙️ Settings</div>
+      <div class="counter"></div>
+    </div>
+
+    <section class="card card-surface">
+      <h3>Pronunciation</h3>
+      <label class="field">
+        <span>Dialect</span>
+        <select data-set="dialect">
+          <option value="south"${settings.dialect === 'south' ? ' selected' : ''}>Southern (Saigon)</option>
+          <option value="north"${settings.dialect === 'north' ? ' selected' : ''}>Northern (Hanoi)</option>
+        </select>
+      </label>
+      <p class="note">Most Vietnamese-Australian communities speak southern, so that is the default and what the respellings follow.</p>
+    </section>
+
+    <section class="card card-surface">
+      <h3>Audio</h3>
+      <p class="note voice-status ${status}">${esc(statusText)}</p>
+      ${vi.length ? `<label class="field"><span>Voice</span><select data-set="voiceURI">${voiceOpts}</select></label>` : ''}
+      <label class="field">
+        <span>Normal speed <i>${settings.rate.toFixed(2)}×</i></span>
+        <input type="range" min="0.5" max="1.2" step="0.05" value="${settings.rate}" data-set="rate">
+      </label>
+      <label class="field">
+        <span>Slow speed <i>${settings.slowRate.toFixed(2)}×</i></span>
+        <input type="range" min="0.3" max="0.9" step="0.05" value="${settings.slowRate}" data-set="slowRate">
+      </label>
+      <label class="field check">
+        <input type="checkbox" data-set="autoplay"${settings.autoplay ? ' checked' : ''}>
+        <span>Play each card automatically when it appears</span>
+      </label>
+      ${status === 'no-vietnamese' ? `
+        <details class="tone-help">
+          <summary>How to install a Vietnamese voice</summary>
+          <ul class="tone-hints plain">
+            <li><b>Windows:</b> Settings → Time &amp; language → Language &amp; region → Add a language → Vietnamese, and tick Speech.</li>
+            <li><b>macOS / iOS:</b> System Settings → Accessibility → Spoken Content → System Voice → Manage Voices → Vietnamese.</li>
+            <li><b>Android:</b> Settings → Accessibility → Text-to-speech output → install the Vietnamese voice data.</li>
+            <li><b>Chrome</b> on desktop also ships network voices — check you are online and reload.</li>
+          </ul>
+        </details>` : ''}
+    </section>
+
+    <section class="card card-surface">
+      <h3>Your progress</h3>
+      <p class="note">Progress is stored in this browser on this device. It is not sent anywhere, so clearing site data will erase it — export a copy if you want a backup.</p>
+      <div class="settings-actions">
+        <button class="btn" data-act="export">Export progress</button>
+        <button class="btn" data-act="import">Import progress</button>
+        <button class="btn danger" data-act="reset">Reset everything</button>
+      </div>
+      <input type="file" accept="application/json" hidden data-import-file>
+    </section>`;
+}
+
+/* ---------------------------------------------------------------- routing */
+
+function parseRoute() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const parts = raw.split('/').filter(Boolean);
+  if (!parts.length) return { view: 'home' };
+  if (parts[0] === 'lesson') {
+    const lesson = LESSON_BY_ID[parts[1]];
+    if (!lesson) return { view: 'home' };
+    if (parts[2] === 'intro' || parts[2] === undefined) return { view: 'intro', lesson };
+    if (parts[2] === 'done') return { view: 'done', lesson };
+    const index = Number(parts[2]);
+    if (!Number.isInteger(index) || index < 0) return { view: 'intro', lesson };
+    if (index >= lesson.items.length) return { view: 'done', lesson };
+    return { view: 'card', lesson, index };
+  }
+  if (parts[0] === 'review') return { view: 'review' };
+  if (parts[0] === 'ears') return { view: 'ears' };
+  if (parts[0] === 'settings') return { view: 'settings' };
+  return { view: 'home' };
+}
+
+let current = null;
+
+function render() {
+  audio.stopSpeaking();
+  const route = parseRoute();
+  const changedCard = !current || current.view !== route.view
+    || current.lesson?.id !== route.lesson?.id || current.index !== route.index;
+  if (changedCard) {
+    audio.revokeClip();
+    recordingState = { active: false, clip: null };
+  }
+  // Arriving at review from anywhere else starts a fresh session, so the
+  // "cards cleared" tally counts this visit rather than accumulating.
+  if (route.view === 'review' && current?.view !== 'review') resetReviewSession();
+  current = route;
+
+  let html;
+  switch (route.view) {
+    case 'intro': html = renderLessonIntro(route.lesson); break;
+    case 'card': html = renderCard(route.lesson, route.index); break;
+    case 'done': html = renderLessonDone(route.lesson); break;
+    case 'review': html = renderReview(); break;
+    case 'ears': html = renderEars(); break;
+    case 'settings': html = renderSettings(); break;
+    default: html = renderHome();
+  }
+  app.innerHTML = html;
+  app.scrollTop = 0;
+  window.scrollTo(0, 0);
+  document.getElementById('nav-settings')?.classList.toggle('active', route.view === 'settings');
+
+  if (route.view === 'card') {
+    store.setPlace(route.lesson.id, route.index);
+    if (settings.autoplay && audio.voiceStatus() === 'ok') {
+      audio.speak(route.lesson.items[route.index].vi);
+    }
+  }
+  if (route.view === 'review' && reviewQueue?.ids.length) {
+    const [lid, idx] = reviewQueue.ids[reviewQueue.index]?.split(':') || [];
+    if (lid) store.setPlace(lid, Number(idx));
+  }
+}
+
+/* ----------------------------------------------------------------- events */
+
+function advance(delta) {
+  if (current.view === 'review') {
+    reviewQueue.index += delta;
+    if (reviewQueue.index < 0) reviewQueue.index = 0;
+    render();
+    return;
+  }
+  const next = current.index + delta;
+  if (next < 0) return;
+  navigate(`#/lesson/${current.lesson.id}/${next}`);
+}
+
+function currentCardRef() {
+  if (current.view === 'review') {
+    const [lid, idx] = reviewQueue.ids[reviewQueue.index].split(':');
+    return { lesson: LESSON_BY_ID[lid], index: Number(idx) };
+  }
+  return { lesson: current.lesson, index: current.index };
+}
+
+async function toggleRecording(btn) {
+  try {
+    if (audio.isRecording()) {
+      const clip = await audio.stopRecording();
+      recordingState = { active: false, clip };
+      render();
+      // Hearing yourself straight back is the whole point, so play it.
+      if (clip) new Audio(clip).play().catch(() => {});
+    } else {
+      await audio.startRecording();
+      recordingState.active = true;
+      btn.textContent = '⏹ Stop';
+      btn.classList.add('recording');
+    }
+  } catch (err) {
+    recordingState.active = false;
+    alert(
+      err && err.name === 'NotAllowedError'
+        ? 'Microphone access was blocked. Allow it in your browser settings to record yourself.'
+        : `Could not record: ${err.message}`
+    );
+    render();
+  }
+}
+
+app.addEventListener('click', async (e) => {
+  const goEl = e.target.closest('[data-go]');
+  if (goEl) return navigate(goEl.dataset.go);
+
+  const sayEl = e.target.closest('[data-say]');
+  if (sayEl) return void audio.speak(sayEl.dataset.say, { slow: true });
+
+  const toneEl = e.target.closest('[data-tone]');
+  if (toneEl && current.view === 'ears' && !ear.answered) {
+    ear.answered = toneEl.dataset.tone;
+    ear.asked += 1;
+    if (ear.answered === ear.tone) ear.score += 1;
+    store.touchStreak();
+    render();
+    return;
+  }
+
+  const actEl = e.target.closest('[data-act]');
+  if (!actEl) return;
+  const act = actEl.dataset.act;
+
+  if (act === 'ear-play') return void audio.speak(ear.text, { slow: true });
+  if (act === 'ear-next') {
+    newEarRound();
+    render();
+    await audio.speak(ear.text, { slow: true });
+    return;
+  }
+
+  if (current.view === 'card' || current.view === 'review') {
+    const { lesson, index } = currentCardRef();
+    const item = lesson.items[index];
+
+    switch (act) {
+      case 'play': return void audio.speak(item.vi);
+      case 'slow': return void audio.speak(item.vi, { slow: true });
+      case 'syllables':
+        return void audio.speakSyllables(syllablesOf(item).map((s) => s.text));
+      case 'record': return void toggleRecording(actEl);
+      case 'playback':
+        if (recordingState.clip) new Audio(recordingState.clip).play().catch(() => {});
+        return;
+      case 'compare':
+        await audio.speak(item.vi, { slow: true });
+        await new Promise((r) => setTimeout(r, 350));
+        if (recordingState.clip) {
+          const a = new Audio(recordingState.clip);
+          await a.play().catch(() => {});
+        }
+        return;
+      case 'good':
+      case 'again':
+        store.review(cardId(lesson.id, index), act === 'good');
+        advance(1);
+        return;
+      case 'prev': return advance(-1);
+      case 'next': return advance(1);
+    }
+  }
+
+  if (current.view === 'settings') {
+    if (act === 'reset') {
+      if (confirm('Erase all progress, streaks and settings on this device? This cannot be undone.')) {
+        store.resetProgress();
+        navigate('#/');
+      }
+      return;
+    }
+    if (act === 'export') {
+      const blob = new Blob([store.exportProgress()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `vietnamese-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      return;
+    }
+    if (act === 'import') {
+      app.querySelector('[data-import-file]')?.click();
+      return;
+    }
+  }
+});
+
+app.addEventListener('change', (e) => {
+  const fileInput = e.target.closest('[data-import-file]');
+  if (fileInput?.files?.[0]) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        store.importProgress(reader.result);
+        alert('Progress restored.');
+        navigate('#/');
+      } catch (err) {
+        alert(`Could not read that file: ${err.message}`);
+      }
+    };
+    reader.readAsText(fileInput.files[0]);
+    return;
+  }
+
+  const setEl = e.target.closest('[data-set]');
+  if (!setEl) return;
+  const key = setEl.dataset.set;
+  if (key === 'voiceURI') audio.setVoice(setEl.value);
+  else if (setEl.type === 'checkbox') settings[key] = setEl.checked;
+  else if (setEl.type === 'range') settings[key] = Number(setEl.value);
+  else settings[key] = setEl.value;
+  store.save();
+  if (setEl.type !== 'range') render();
+});
+
+// Live-update the slider read-outs without a full re-render.
+app.addEventListener('input', (e) => {
+  const setEl = e.target.closest('input[type="range"][data-set]');
+  if (!setEl) return;
+  const out = setEl.parentElement.querySelector('i');
+  if (out) out.textContent = `${Number(setEl.value).toFixed(2)}×`;
+});
+
+// Keyboard shortcuts for desktop drilling.
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, select, textarea')) return;
+  if (current?.view !== 'card' && current?.view !== 'review') return;
+  const { lesson, index } = currentCardRef();
+  const item = lesson.items[index];
+  if (e.key === ' ') { e.preventDefault(); audio.speak(item.vi); }
+  else if (e.key === 's') audio.speak(item.vi, { slow: true });
+  else if (e.key === 'ArrowRight') advance(1);
+  else if (e.key === 'ArrowLeft') advance(-1);
+  else if (e.key === '1') { store.review(cardId(lesson.id, index), false); advance(1); }
+  else if (e.key === '2') { store.review(cardId(lesson.id, index), true); advance(1); }
+});
+
+document.addEventListener('storage-unavailable', () => {
+  if (document.querySelector('.storage-warning')) return;
+  document.body.prepend(el(`<div class="storage-warning">Your browser is blocking local storage, so progress won't be saved between visits. Private browsing is the usual cause.</div>`));
+}, { once: true });
+
+window.addEventListener('hashchange', render);
+// Voices often arrive after first paint. Re-render the views whose controls
+// depend on them so buttons enable themselves once a voice shows up.
+audio.onVoicesChanged(() => {
+  if (['settings', 'card', 'review', 'ears'].includes(current?.view)) render();
+});
+
+store.touchStreak();
+render();
+
+})();
+</script>
+</body>
+</html>
