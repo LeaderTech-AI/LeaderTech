@@ -1,0 +1,11 @@
+# Required
+pypdf>=4.0
+
+# Windows only — lets the tool drive Microsoft Word/Excel/PowerPoint directly
+pywin32>=306; sys_platform == "win32"
+
+# Optional — only needed if you want to include image files (.png/.jpg) in a pack
+Pillow>=10.0
+
+# Optional — enables dragging files from Explorer/Finder onto the list
+tkinterdnd2>=0.4
